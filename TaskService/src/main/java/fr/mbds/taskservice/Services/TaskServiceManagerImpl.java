@@ -3,19 +3,24 @@ package fr.mbds.taskservice.Services;
 
 import fr.mbds.taskservice.DTO.TaskDTO;
 import fr.mbds.taskservice.DTO.TaskResponseDTO;
+import fr.mbds.taskservice.DTO.UserResponseDTO;
 import fr.mbds.taskservice.Entities.TaskService;
+import fr.mbds.taskservice.Feign.UserServiceClient;
 import fr.mbds.taskservice.Mappers.TaskMapper;
 import fr.mbds.taskservice.Repository.TaskServiceRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class TaskServiceManagerImpl implements TaskServiceManager {
 
     private final TaskServiceRepository taskServiceRepository;
+
+    private final UserServiceClient userServiceClient;
 
     @Override
     public TaskResponseDTO createTask(TaskDTO taskDTO) {
@@ -40,5 +45,16 @@ public class TaskServiceManagerImpl implements TaskServiceManager {
     @Override
     public void deleteTask(Long id) {
         taskServiceRepository.deleteById(id);
+    }
+
+    @Override
+    public List<UserResponseDTO> getUsersForTask(Long taskId) {
+        TaskService task = taskServiceRepository.findById(taskId)
+                .orElseThrow(() -> new RuntimeException("Task not found"));
+
+        // Pour chaque id utilisateur de la tâche, on appelle le UserService via Feign
+        return task.getUtilisateursAttribues().stream()
+                .map(userServiceClient::getUserById)
+                .collect(Collectors.toList());
     }
 }

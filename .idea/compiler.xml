@@ -10,8 +10,5 @@
         <module name="TaskService.main" />
       </profile>
     </annotationProcessing>
-    <bytecodeTargetLevel>
-      <module name="TaskService" target="17" />
-    </bytecodeTargetLevel>
   </component>
 </project>

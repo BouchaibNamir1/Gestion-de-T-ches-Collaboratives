@@ -2,6 +2,7 @@ package fr.mbds.taskservice.Controllers;
 
 import fr.mbds.taskservice.DTO.TaskDTO;
 import fr.mbds.taskservice.DTO.TaskResponseDTO;
+import fr.mbds.taskservice.DTO.UserResponseDTO;
 import fr.mbds.taskservice.Services.TaskServiceManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +15,7 @@ import java.util.List;
 public class TaskServiceController {
 
     private final TaskServiceManager taskServiceManager;
+
 
     // GET /api/tasks
     @GetMapping
@@ -37,5 +39,10 @@ public class TaskServiceController {
     @DeleteMapping("/{id}")
     public void deleteTask(@PathVariable Long id) {
         taskServiceManager.deleteTask(id);
+    }
+
+    @GetMapping("/{id}/users")
+    public List<UserResponseDTO> getUsersForTask(@PathVariable Long id) {
+        return taskServiceManager.getUsersForTask(id);
     }
 }
