@@ -8,6 +8,7 @@ import fr.mbds.taskservice.Entities.TaskService;
 import fr.mbds.taskservice.Feign.UserServiceClient;
 import fr.mbds.taskservice.Mappers.TaskMapper;
 import fr.mbds.taskservice.Repository.TaskServiceRepository;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -48,6 +49,7 @@ public class TaskServiceManagerImpl implements TaskServiceManager {
     }
 
     @Override
+    @CircuitBreaker(name = "userService", fallbackMethod = "getUsersForTaskFallback")
     public List<UserResponseDTO> getUsersForTask(Long taskId) {
         TaskService task = taskServiceRepository.findById(taskId)
                 .orElseThrow(() -> new RuntimeException("Task not found"));
@@ -56,5 +58,13 @@ public class TaskServiceManagerImpl implements TaskServiceManager {
         return task.getUtilisateursAttribues().stream()
                 .map(userServiceClient::getUserById)
                 .collect(Collectors.toList());
+    }
+
+    private List<UserResponseDTO> getUsersForTaskFallback(Long taskId, Throwable ex) {
+        // Tu peux logguer l'erreur si tu veux
+        System.out.println("Fallback getUsersForTask pour taskId=" + taskId + " cause=" + ex.getMessage());
+
+        // Stratégie simple : on renvoie une liste vide
+        return List.of();
     }
 }
