@@ -8,7 +8,7 @@ import java.util.List;
 
 @FeignClient(
         name = "UserService",
-        url = "http://localhost:8080/api/users"   // UserService tourne sur 8080
+        url = "/api/users"   // UserService tourne sur 8080
 )
 public interface UserServiceClient {
 
